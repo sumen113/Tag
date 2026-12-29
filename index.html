@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Tag!</title>
+	</head>
+	<body>
+        <h1 id="test">
+            Tag, browser based game inspired by tag using websocket  
+        </h1>
+
+        <button id="join">
+            "join server"
+        </button>
+
+        <script>
+            const ws = new WebSocket("ws://localhost:1233")
+            const join = document.getElementById("join")
+            const test = document.getElementById("test")
+
+            join.onclick  = function() {
+                ws.send("join-requested")
+            }
+            ws.addEventListener("open", () => {
+                console.log("hmm")
+            })
+
+            ws.addEventListener("message", (text) => {
+                const message = text.data
+                console.log(message)
+
+                if (message === "join-accepted") {
+                    console.log("accepted")
+                    test.innerText = "hi, i think ur in the waiting list fr"
+                }
+
+                if (message === "server-start") {
+                    console.log("in server")
+                    test.innerText = "woah, ur in the server"
+                }
+
+                if (message === "join-declined") {
+                    console.log("declined")
+                    test.innerText = "oops, server is full, try later"
+                }
+            })
+        </script>
+    </body>
+</html>
