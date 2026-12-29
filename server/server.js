@@ -46,7 +46,7 @@ wss.on("connection", (ws) => {
 			players -= 1;
 			console.log(players);
 		}
-        wss.clients.forEach((cl) => {
+		wss.clients.forEach((cl) => {
 			if (cl.waiting) {
 				cl.waiting = false;
 				cl.send("joined-server");
@@ -56,11 +56,11 @@ wss.on("connection", (ws) => {
 				console.log(players);
 			}
 
-            if (cl.serverin) {
+			if (cl.serverin) {
 				if (players == 1) {
-                    console.log("whatt")
-                    cl.send("join-accepted");
-                }
+					console.log("whatt");
+					cl.send("join-accepted");
+				}
 			}
 		});
 	});

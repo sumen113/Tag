@@ -8,19 +8,48 @@ body {
 	font-family: "Quicksand", sans-serif;
 	font-optical-sizing: auto;
 	font-style: normal;
-    overflow: hidden;
+	overflow: hidden;
 }
 
 h1 {
-    font-size: 12rem;
+	font-size:22vh;
 }
 
-button {
+.push {
+	border: none;
+	border-radius: 4vh;
+	background: #c1f357;
+	padding: 0;
+	cursor: pointer;
+	outline-offset: 4px;
+	width: 30vw;
+	height: 15vh;
+    transition: 0.075s;
+}
+
+.front {
+	display: block;
+	padding: 12px, 42px;
+	border-radius: 4vh;
+	font-size: 10vh;
 	font-family: "Rubik Mono One", monospace;
-	font-weight: 400;
 	font-style: normal;
-    width: 30vw;
-    height: 20vw;
-    font-size: 6rem;
-    border-radius: 8vh;
+	color: azure;
+	-webkit-text-stroke: #2c2c2c;
+	-webkit-text-stroke-width: 0.3vh;
+	background: #6ac603;
+	transform: translateY(12px);
+	height: 15vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.push:active .front {
+	transform: translateY(2px);
+}
+
+.push:hover {
+    transform: scale(1.17);
+    transform:rotate(-2deg);
 }

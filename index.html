@@ -4,57 +4,56 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Tag!</title>
-        <link rel="stylesheet" href="index.css">
+		<link rel="stylesheet" href="index.css" />
 	</head>
 	<body>
-        <h1>
-            Tag!  
-        </h1>
+		<h1>Tag!</h1>
 
-        <h2>Browser based game inspired by tag, and using websocket</h2>
+		<h2 style="transform: translateY(-10vh)" id="test">
+			Browser based game inspired by tag, and using websocket
+		</h2>
 
-        <p id="test"></p>
+		<button class="push" id="join">
+			<span class="front"> Play! </span>
+		</button>
 
-        <button id="join">
-            Play!
-        </button>
+		<script>
+			const ws = new WebSocket("ws://localhost:1233");
+			const join = document.getElementById("join");
+			const test = document.getElementById("test");
 
-        <script>
-            const ws = new WebSocket("ws://localhost:1233")
-            const join = document.getElementById("join")
-            const test = document.getElementById("test")
+			join.onclick = function () {
+				ws.send("join-requested");
+			};
+			ws.addEventListener("open", () => {
+				console.log("hmm");
+			});
 
-            join.onclick  = function() {
-                ws.send("join-requested")
-            }
-            ws.addEventListener("open", () => {
-                console.log("hmm")
-            })
+			ws.addEventListener("message", (text) => {
+				const message = text.data;
+				console.log(message);
 
-            ws.addEventListener("message", (text) => {
-                const message = text.data
-                console.log(message)
+				if (message === "join-accepted") {
+					console.log("accepted");
+					test.innerText = "just waiting for 1 more player";
+				}
 
-                if (message === "join-accepted") {
-                    console.log("accepted")
-                    test.innerText = "just waiting for 1 more player"
-                }
+				if (message === "server-start") {
+					console.log("in server");
+					test.innerText = "woah, ur in the server";
+				}
 
-                if (message === "server-start") {
-                    console.log("in server")
-                    test.innerText = "woah, ur in the server"
-                }
+				if (message === "joined-server") {
+					console.log("joined server");
+					test.innerText = "woah, ur in the server, existing";
+				}
 
-                if (message === "joined-server") {
-                    console.log("joined server")
-                    test.innerText = "woah, ur in the server, existing"
-                }
-
-                if (message === "join-waiting") {
-                    console.log("waiting")
-                    test.innerText = "oops, server is full, it will put you in once there is an open slot"
-                }
-            })
-        </script>
-    </body>
+				if (message === "join-waiting") {
+					console.log("waiting");
+					test.innerText =
+						"oops, server is full, it will put you in once there is an open slot";
+				}
+			});
+		</script>
+	</body>
 </html>
