@@ -4,14 +4,19 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Tag!</title>
+        <link rel="stylesheet" href="index.css">
 	</head>
 	<body>
-        <h1 id="test">
-            Tag, browser based game inspired by tag using websocket  
+        <h1>
+            Tag!  
         </h1>
 
+        <h2>Browser based game inspired by tag, and using websocket</h2>
+
+        <p id="test"></p>
+
         <button id="join">
-            "join server"
+            Play!
         </button>
 
         <script>
@@ -32,7 +37,7 @@
 
                 if (message === "join-accepted") {
                     console.log("accepted")
-                    test.innerText = "hi, i think ur in the waiting list fr"
+                    test.innerText = "just waiting for 1 more player"
                 }
 
                 if (message === "server-start") {
@@ -40,9 +45,14 @@
                     test.innerText = "woah, ur in the server"
                 }
 
-                if (message === "join-declined") {
-                    console.log("declined")
-                    test.innerText = "oops, server is full, try later"
+                if (message === "joined-server") {
+                    console.log("joined server")
+                    test.innerText = "woah, ur in the server, existing"
+                }
+
+                if (message === "join-waiting") {
+                    console.log("waiting")
+                    test.innerText = "oops, server is full, it will put you in once there is an open slot"
                 }
             })
         </script>
