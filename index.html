@@ -7,7 +7,7 @@
 		<link rel="stylesheet" href="index.css" />
 	</head>
 	<body>
-		<h1>Tag!</h1>
+		<h1 id="title">Tag!</h1>
 
 		<h2 style="transform: translateY(-10vh)" id="test">
 			Browser based game inspired by tag, and using websocket
@@ -17,10 +17,36 @@
 			<span class="front"> Play! </span>
 		</button>
 
+		<canvas
+			id="play"
+			width="150px"
+			height="150px"
+			style="
+				display: none;
+				background-color: azure;
+				border-width: 90px;
+				border: 1px solid black;
+			"
+		></canvas>
+
 		<script>
 			const ws = new WebSocket("ws://localhost:1233");
 			const join = document.getElementById("join");
 			const test = document.getElementById("test");
+
+			const canvas = document.getElementById("play");
+			const ctx = canvas.getContext("2d");
+
+			function draw(perrs) {
+				const canvas = document.getElementById("play");
+				const ctx = canvas.getContext("2d");
+				ctx.fillStyle = "rgb(200 0 0)";
+				while (perrs.length > 0) {
+					const x = perrs.shift()
+					const y = perrs.shift()
+					ctx.fillRect(x, y, 30, 30);
+				}
+			}
 
 			join.onclick = function () {
 				ws.send("join-requested");
@@ -32,6 +58,13 @@
 			ws.addEventListener("message", (text) => {
 				const message = text.data;
 				console.log(message);
+				try {
+					const percy = JSON.parse(message);
+
+					if (Array.isArray(percy)) {
+						draw(percy)
+					}
+				} catch (e) {}
 
 				if (message === "join-accepted") {
 					console.log("accepted");
@@ -41,11 +74,20 @@
 				if (message === "server-start") {
 					console.log("in server");
 					test.innerText = "woah, ur in the server";
+					canvas.style.display = "block";
+					join.style.display = "none";
+					test.style.display = "none";
+					document.getElementById("title").style.display = "none";
 				}
 
 				if (message === "joined-server") {
 					console.log("joined server");
 					test.innerText = "woah, ur in the server, existing";
+					canvas.style.display = "block";
+					join.style.display = "none";
+					test.style.display = "none";
+					document.getElementById("title").style.display = "none";
+					draw();
 				}
 
 				if (message === "join-waiting") {
