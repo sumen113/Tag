@@ -29,7 +29,18 @@
 			"
 		></canvas>
 
-		<img id="fb" src="./media/forward-bot.png" style="display: none" />
+		<img id="1b" src="./media/forward-bot.png" style="display: none" />
+		<img id="2b" src="./media/forward-bot-s.png" style="display: none" />
+		<img id="3b" src="./media/forward-bot-i.png" style="display: none" />
+		<img id="4b" src="./media/backwards-bot.png" style="display: none" />
+		<img id="5b" src="./media/backwards-bot-s.png" style="display: none" />
+		<img id="6b" src="./media/backwards-bot-i.png" style="display: none" />
+		<img id="7b" src="./media/right-bot.png" style="display: none" />
+		<img id="8b" src="./media/right-bots-s.png" style="display: none" />
+		<img id="9b" src="./media/right-bots-i.png" style="display: none" />
+		<img id="10b" src="./media/left-bot.png" style="display: none" />
+		<img id="11b" src="./media/left-bot-s.png" style="display: none" />
+		<img id="12b" src="./media/left-bot-i.png" style="display: none" />
 
 		<script>
 			const ws = new WebSocket("ws://localhost:1233");
@@ -39,14 +50,35 @@
 			const canvas = document.getElementById("play");
 			const ctx = canvas.getContext("2d");
 
+			const fbs = document.getElementById("fbs");
 			const fb = document.getElementById("fb");
 
+			const bots = {
+				1: document.getElementById("1b"),
+				2: document.getElementById("2b"),
+				3: document.getElementById("3b"),
+				4: document.getElementById("4b"),
+				5: document.getElementById("5b"),
+				6: document.getElementById("6b"),
+				7: document.getElementById("7b"),
+				8: document.getElementById("8b"),
+				9: document.getElementById("9b"),
+				10: document.getElementById("10b"),
+				11: document.getElementById("11b"),
+				12: document.getElementById("12b"),
+			};
+
 			const radius = canvas.width / 5;
+			const speed = 180;
+			const delta = 1 / 60.0;
+
+			const keys = new Set();
 
 			let plx;
 			let ply;
-
-			let number
+			let number;
+			let plfra;
+			let bot;
 
 			function draw(perrs) {
 				const canvas = document.getElementById("play");
@@ -54,17 +86,16 @@
 				ctx.clearRect(0, 0, canvas.width, canvas.height);
 				plx = perrs.shift();
 				ply = perrs.shift();
-				ctx.drawImage(
-					fb,
-					plx - radius / 2,
-					ply - radius / 2,
-					radius * 2,
-					radius * 2,
-				);
+				plfra = perrs.shift() + 1;
+				plfra = plfra.toString();
+				bot = bots[plfra];
+				ctx.drawImage(bot, plx, ply, radius, radius);
 				while (perrs.length > 0) {
 					const x = perrs.shift();
 					const y = perrs.shift();
-					ctx.drawImage(fb, x, y, radius, radius);
+					const frame = perrs.shift();
+					bot = bots[frame.toString()];
+					ctx.drawImage(bot, x, y, radius, radius);
 				}
 			}
 
@@ -76,50 +107,67 @@
 			});
 
 			addEventListener("keydown", (keyy) => {
-				console.log(keyy.key);
 				const key = keyy.key;
+				if (["w", "a", "s", "d"].includes(key.toLowerCase())) {
+					keys.add(key);
+				}
+			});
 
-				try {
-					if (plx) {
-						if (key == "w") {
-							ply = Number(ply) - 10;
-						}
-						if (key == "s") {
-							ply = Number(ply) + 10;
-						}
-						if (key == "a") {
-							plx = Number(plx) - 10;
-						}
-						if (key == "d") {
-							plx = Number(plx) + 10;
-						}
+			addEventListener("keyup", (keyy) => {
+				const key = keyy.key;
+				keys.delete(key);
+			});
 
-						console.log(plx);
-						console.log(ply);
+			addEventListener("blur", () => {
+				keys.clear();
+			});
 
+			function gameloopy(timestamp) {
+				if (number != undefined) {
+					const speedy = speed * delta;
+					if (keys.has("w")) {
+						ply = Number(ply) - speedy;
+					}
+					if (keys.has("s")) {
+						ply = Number(ply) + speedy;
+					}
+					if (keys.has("a")) {
+						plx = Number(plx) - speedy;
+					}
+					if (keys.has("d")) {
+						plx = Number(plx) + speedy;
+					}
+
+					if (
+						keys.has("w") ||
+						keys.has("s") ||
+						keys.has("a") ||
+						keys.has("d")
+					) {
 						ws.send(JSON.stringify([plx, ply, number]));
 					}
-				} catch (e) {}
-			});
+				}
+
+				requestAnimationFrame(gameloopy);
+			}
+			requestAnimationFrame(gameloopy);
 
 			ws.addEventListener("message", (text) => {
 				const message = text.data;
-				console.log(message);
 				try {
 					const percy = JSON.parse(message);
 
 					if (Array.isArray(percy)) {
+						console.log(percy);
 						draw(percy);
 					}
 				} catch (e) {}
 
 				if (!isNaN(message)) {
-					number = message
-					console.log(number)
+					number = message;
 				}
 
 				if (message == "join-accepted") {
-					console.log("accepted");
 					test.innerText = "just waiting for 1 more player";
 					canvas.style.display = "none";
 					join.style.display = "inline";
@@ -128,7 +176,6 @@
 				}
 
 				if (message == "server-start") {
-					console.log("in server");
 					test.innerText = "woah, ur in the server";
 					canvas.style.display = "block";
 					join.style.display = "none";
@@ -137,7 +184,6 @@
 				}
 
 				if (message == "joined-server") {
-					console.log("joined server");
 					test.innerText = "woah, ur in the server, existing";
 					canvas.style.display = "block";
 					join.style.display = "none";
@@ -147,7 +193,6 @@
 				}
 
 				if (message == "join-waiting") {
-					console.log("waiting");
 					test.innerText =
 						"oops, server is full, it will put you in once there is an open slot";
 				}
