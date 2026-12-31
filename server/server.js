@@ -2,6 +2,8 @@ import { WebSocketServer } from "ws";
 
 const wss = new WebSocketServer({ port: 1233 });
 
+let radius
+
 let players = 0;
 
 wss.on("connection", (ws) => {
@@ -12,6 +14,11 @@ wss.on("connection", (ws) => {
 	ws.y = false;
 	ws.on("message", (text) => {
 		const message = text.toString();
+
+		if (!isNaN(message)) {
+			radius = message
+		}
+
 		if (message === "join-requested" && ws.serverin != true) {
 			console.log("join was requested by client");
 			if (players + 1 <= 3) {
@@ -21,12 +28,12 @@ wss.on("connection", (ws) => {
 				players += 1;
 				ws.number = players;
 				if (ws.number == 1) {
-					ws.x = 30;
-					ws.y = 30;
+					ws.x = radius;
+					ws.y = radius;
 				}
 				if (ws.number == 2) {
-					ws.x = 120;
-					ws.y = 120;
+					ws.x = radius * 3;
+					ws.y = radius * 3;
 				}
 				console.log(players);
 
@@ -34,7 +41,7 @@ wss.on("connection", (ws) => {
 					wss.clients.forEach((cl) => {
 						if (cl.serverin) {
 							cl.send("server-start");
-							cl.send(JSON.stringify([30, 30, 90, 90]));
+							cl.send(JSON.stringify([radius, radius, radius * 3, radius * 3]));
 						}
 					});
 					console.log("server started");
@@ -42,16 +49,20 @@ wss.on("connection", (ws) => {
 				if (players == 3) {
 					ws.send("joined-server");
 					console.log("client joined existing server");
-					ws.x = Math.floor(Math.random() * 120 + 15);
-					ws.y = Math.floor(Math.random() * 120 + 15);
-					const listy = [ws.x, ws.y];
+					ws.x = Math.floor(Math.random() * (radius * 3.5) + (radius / 2));
+					ws.y = Math.floor(Math.random() * (radius * 3.5) + (radius / 2));
+					const listy = [];
 					wss.clients.forEach((cl) => {
 						if (cl.serverin) {
 							listy.push(cl.x);
 							listy.push(cl.y);
 						}
 					});
-					ws.send(JSON.stringify(listy));
+					wss.clients.forEach((cl) => {
+						if (cl.serverin) {
+							cl.send(JSON.stringify(listy));
+						}
+					});
 				}
 			} else {
 				console.log("join was requested by client");
@@ -67,6 +78,19 @@ wss.on("connection", (ws) => {
 		if (ws.serverin) {
 			players -= 1;
 			console.log(players);
+			ws.serverin = false;
+			const listy = [];
+			wss.clients.forEach((cll) => {
+				if (cll.serverin) {
+					listy.push(cll.x);
+					listy.push(cll.y);
+				}
+			});
+			wss.clients.forEach((cll) => {
+				if (cll.serverin) {
+					cll.send(JSON.stringify(listy));
+				}
+			});
 		}
 		wss.clients.forEach((cl) => {
 			if (cl.waiting) {
@@ -76,16 +100,20 @@ wss.on("connection", (ws) => {
 				players += 1;
 				console.log(players);
 				cl.serverin = true;
-				cl.x = Math.floor(Math.random() * 120 + 15);
-				cl.y = Math.floor(Math.random() * 120 + 15);
-				const listy = [ws.x, ws.y];
+				cl.x = Math.floor(Math.random() * (radius * 3.5) + (radius / 2));
+				cl.y = Math.floor(Math.random() * (radius * 3.5) + (radius / 2));
+				const listy = [];
 				wss.clients.forEach((cll) => {
 					if (cll.serverin) {
 						listy.push(cll.x);
 						listy.push(cll.y);
 					}
 				});
-				ws.send(JSON.stringify(listy));
+				wss.clients.forEach((cll) => {
+					if (cll.serverin) {
+						cll.send(JSON.stringify(listy));
+					}
+				});
 			}
 
 			if (cl.serverin) {

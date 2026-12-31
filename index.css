@@ -16,6 +16,7 @@ h1 {
 }
 
 .push {
+	display: inline;
 	border: none;
 	border-radius: 4vh;
 	background: #c1f357;

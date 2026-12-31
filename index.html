@@ -19,8 +19,8 @@
 
 		<canvas
 			id="play"
-			width="150px"
-			height="150px"
+			width="250px"
+			height="250px"
 			style="
 				display: none;
 				background-color: azure;
@@ -28,6 +28,8 @@
 				border: 1px solid black;
 			"
 		></canvas>
+
+		<img id="fb" src="./media/forward-bot.png" style="display: none;">
 
 		<script>
 			const ws = new WebSocket("ws://localhost:1233");
@@ -37,14 +39,18 @@
 			const canvas = document.getElementById("play");
 			const ctx = canvas.getContext("2d");
 
+			const fb = document.getElementById("fb")
+
+			const radius = canvas.width / 5
+
 			function draw(perrs) {
 				const canvas = document.getElementById("play");
 				const ctx = canvas.getContext("2d");
-				ctx.fillStyle = "rgb(200 0 0)";
+				ctx.clearRect(0, 0, canvas.width, canvas.height);
 				while (perrs.length > 0) {
-					const x = perrs.shift()
-					const y = perrs.shift()
-					ctx.fillRect(x, y, 30, 30);
+					const x = perrs.shift();
+					const y = perrs.shift();
+					ctx.drawImage(fb, x, y, radius, radius)
 				}
 			}
 
@@ -52,7 +58,7 @@
 				ws.send("join-requested");
 			};
 			ws.addEventListener("open", () => {
-				console.log("hmm");
+				ws.send(radius)
 			});
 
 			ws.addEventListener("message", (text) => {
@@ -62,13 +68,17 @@
 					const percy = JSON.parse(message);
 
 					if (Array.isArray(percy)) {
-						draw(percy)
+						draw(percy);
 					}
 				} catch (e) {}
 
 				if (message === "join-accepted") {
 					console.log("accepted");
 					test.innerText = "just waiting for 1 more player";
+					canvas.style.display = "none";
+					join.style.display = "inline";
+					test.style.display = "block";
+					document.getElementById("title").style.display = "block";
 				}
 
 				if (message === "server-start") {
