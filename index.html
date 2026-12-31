@@ -29,7 +29,7 @@
 			"
 		></canvas>
 
-		<img id="fb" src="./media/forward-bot.png" style="display: none;">
+		<img id="fb" src="./media/forward-bot.png" style="display: none" />
 
 		<script>
 			const ws = new WebSocket("ws://localhost:1233");
@@ -39,18 +39,32 @@
 			const canvas = document.getElementById("play");
 			const ctx = canvas.getContext("2d");
 
-			const fb = document.getElementById("fb")
+			const fb = document.getElementById("fb");
 
-			const radius = canvas.width / 5
+			const radius = canvas.width / 5;
+
+			let plx;
+			let ply;
+
+			let number
 
 			function draw(perrs) {
 				const canvas = document.getElementById("play");
 				const ctx = canvas.getContext("2d");
 				ctx.clearRect(0, 0, canvas.width, canvas.height);
+				plx = perrs.shift();
+				ply = perrs.shift();
+				ctx.drawImage(
+					fb,
+					plx - radius / 2,
+					ply - radius / 2,
+					radius * 2,
+					radius * 2,
+				);
 				while (perrs.length > 0) {
 					const x = perrs.shift();
 					const y = perrs.shift();
-					ctx.drawImage(fb, x, y, radius, radius)
+					ctx.drawImage(fb, x, y, radius, radius);
 				}
 			}
 
@@ -58,7 +72,34 @@
 				ws.send("join-requested");
 			};
 			ws.addEventListener("open", () => {
-				ws.send(radius)
+				ws.send(radius);
+			});
+
+			addEventListener("keydown", (keyy) => {
+				console.log(keyy.key);
+				const key = keyy.key;
+
+				try {
+					if (plx) {
+						if (key == "w") {
+							ply = Number(ply) - 10;
+						}
+						if (key == "s") {
+							ply = Number(ply) + 10;
+						}
+						if (key == "a") {
+							plx = Number(plx) - 10;
+						}
+						if (key == "d") {
+							plx = Number(plx) + 10;
+						}
+
+						console.log(plx);
+						console.log(ply);
+
+						ws.send(JSON.stringify([plx, ply, number]));
+					}
+				} catch (e) {}
 			});
 
 			ws.addEventListener("message", (text) => {
@@ -72,7 +113,12 @@
 					}
 				} catch (e) {}
 
-				if (message === "join-accepted") {
+				if (!isNaN(message)) {
+					number = message
+					console.log(number)
+				}
+
+				if (message == "join-accepted") {
 					console.log("accepted");
 					test.innerText = "just waiting for 1 more player";
 					canvas.style.display = "none";
@@ -81,7 +127,7 @@
 					document.getElementById("title").style.display = "block";
 				}
 
-				if (message === "server-start") {
+				if (message == "server-start") {
 					console.log("in server");
 					test.innerText = "woah, ur in the server";
 					canvas.style.display = "block";
@@ -90,7 +136,7 @@
 					document.getElementById("title").style.display = "none";
 				}
 
-				if (message === "joined-server") {
+				if (message == "joined-server") {
 					console.log("joined server");
 					test.innerText = "woah, ur in the server, existing";
 					canvas.style.display = "block";
@@ -100,7 +146,7 @@
 					draw();
 				}
 
-				if (message === "join-waiting") {
+				if (message == "join-waiting") {
 					console.log("waiting");
 					test.innerText =
 						"oops, server is full, it will put you in once there is an open slot";
