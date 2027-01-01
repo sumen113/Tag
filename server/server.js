@@ -13,6 +13,7 @@ wss.on("connection", (ws) => {
 	ws.x = false;
 	ws.y = false;
 	ws.frame = 1;
+	ws.isit = false;
 	ws.on("message", (text) => {
 		const message = text.toString();
 
@@ -24,25 +25,20 @@ wss.on("connection", (ws) => {
 			const percino = JSON.parse(message);
 
 			if (Array.isArray(percino)) {
-				const plx = percino.shift();
-				const ply = percino.shift();
+				ws.x = percino.shift();
+				ws.y = percino.shift();
+				ws.frame = percino.shift();
 				const pln = percino.shift();
 
-				wss.clients.forEach((cl) => {
-					if (cl.number == pln) {
-						cl.x = plx;
-						cl.y = ply;
-					}
-				});
-
 				wss.clients.forEach((cll) => {
-					const listy = [cll.x, cll.y, cll.frame];
+					const listy = [cll.x, cll.y, cll.frame, cll.isit];
 					wss.clients.forEach((cl) => {
 						if (cl.serverin) {
 							if (cl.number != cll.number) {
 								listy.push(cl.x);
 								listy.push(cl.y);
 								listy.push(cl.frame);
+								listy.push(cl.isit)
 							}
 						}
 					});
@@ -67,6 +63,7 @@ wss.on("connection", (ws) => {
 				if (ws.number == 2) {
 					ws.x = radius * 3;
 					ws.y = radius * 3;
+					ws.isit = true;
 				}
 				console.log(players);
 
@@ -76,11 +73,29 @@ wss.on("connection", (ws) => {
 							cl.send("server-start");
 							if (cl.x == radius) {
 								cl.send(
-									JSON.stringify([radius, radius, 1, radius * 3, radius * 3, 1]),
+									JSON.stringify([
+										radius,
+										radius,
+										1,
+										false,
+										radius * 3,
+										radius * 3,
+										1,
+										true,
+									]),
 								);
 							} else {
 								cl.send(
-									JSON.stringify([radius * 3, radius * 3, 1, radius, radius, 1]),
+									JSON.stringify([
+										radius * 3,
+										radius * 3,
+										1,
+										true,
+										radius,
+										radius,
+										1,
+										false,
+									]),
 								);
 							}
 						}
@@ -94,13 +109,14 @@ wss.on("connection", (ws) => {
 					ws.y = Math.floor(Math.random() * (radius * 3.5) + radius / 2);
 
 					wss.clients.forEach((cll) => {
-						const listy = [cll.x, cll.y, cll.frame];
+						const listy = [cll.x, cll.y, cll.frame, false];
 						wss.clients.forEach((cl) => {
 							if (cl.serverin) {
-								if (cl.x != cll.x) {
+								if (cl.number != cll.number) {
 									listy.push(cl.x);
 									listy.push(cl.y);
 									listy.push(cl.frame);
+									listy.push(cl.isit);
 								}
 							}
 						});
@@ -119,6 +135,13 @@ wss.on("connection", (ws) => {
 	ws.on("close", () => {
 		console.log("we out :(");
 		if (ws.serverin) {
+			if (ws.isit) {
+				wss.clients.forEach((cl) => {
+					if (cl.number == 1) {
+						cl.isit = true;
+					}
+				});
+			}
 			players -= 1;
 			console.log(players);
 			ws.serverin = false;
@@ -128,6 +151,7 @@ wss.on("connection", (ws) => {
 					listy.push(cll.x);
 					listy.push(cll.y);
 					listy.push(cll.frame);
+					listy.push(cll.isit);
 				}
 			});
 			wss.clients.forEach((cll) => {
@@ -149,13 +173,14 @@ wss.on("connection", (ws) => {
 				cl.x = Math.floor(Math.random() * (radius * 3.5) + radius / 2);
 				cl.y = Math.floor(Math.random() * (radius * 3.5) + radius / 2);
 				wss.clients.forEach((cll) => {
-					const listy = [cll.x, cll.y, cll.frame];
+					const listy = [cll.x, cll.y, cll.frame, false];
 					wss.clients.forEach((clll) => {
 						if (clll.serverin) {
 							if (clll.x != cll.x) {
 								listy.push(clll.x);
 								listy.push(clll.y);
 								listy.push(clll.frame);
+								listy.push(clll.isit);
 							}
 						}
 					});

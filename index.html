@@ -79,6 +79,7 @@
 			let number;
 			let plfra;
 			let bot;
+			let plsit;
 
 			function draw(perrs) {
 				const canvas = document.getElementById("play");
@@ -87,13 +88,21 @@
 				plx = perrs.shift();
 				ply = perrs.shift();
 				plfra = perrs.shift() + 1;
+				plsit = perrs.shift();
+				if (plsit) {
+					plfra += 1;
+				}
 				plfra = plfra.toString();
 				bot = bots[plfra];
 				ctx.drawImage(bot, plx, ply, radius, radius);
 				while (perrs.length > 0) {
 					const x = perrs.shift();
 					const y = perrs.shift();
-					const frame = perrs.shift();
+					let frame = perrs.shift();
+					const isit = perrs.shift()
+					if (isit) {
+						frame += 2;
+					}
 					bot = bots[frame.toString()];
 					ctx.drawImage(bot, x, y, radius, radius);
 				}
@@ -116,6 +125,10 @@
 			addEventListener("keyup", (keyy) => {
 				const key = keyy.key;
 				keys.delete(key);
+				if (key == "w" || key == "a" || key == "d") {
+					plfra = 1;
+					ws.send(JSON.stringify([plx, ply, plfra, number]));
+				}
 			});
 
 			addEventListener("blur", () => {
@@ -127,15 +140,19 @@
 					const speedy = speed * delta;
 					if (keys.has("w")) {
 						ply = Number(ply) - speedy;
+						plfra = 4;
 					}
 					if (keys.has("s")) {
 						ply = Number(ply) + speedy;
+						plfra = 1;
 					}
 					if (keys.has("a")) {
 						plx = Number(plx) - speedy;
+						plfra = 10;
 					}
 					if (keys.has("d")) {
 						plx = Number(plx) + speedy;
+						plfra = 7;
 					}
 
 					if (
@@ -144,7 +161,7 @@
 						keys.has("a") ||
 						keys.has("d")
 					) {
-						ws.send(JSON.stringify([plx, ply, number]));
+						ws.send(JSON.stringify([plx, ply, plfra, number]));
 					}
 				}
 
@@ -158,7 +175,6 @@
 					const percy = JSON.parse(message);
 
 					if (Array.isArray(percy)) {
-						console.log(percy);
 						draw(percy);
 					}
 				} catch (e) {}
