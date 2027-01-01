@@ -3,7 +3,7 @@ import { WebSocketServer } from "ws";
 
 const server = createServer((rq, rs) => {
 	rs.writeHead(200, { "content-type": "text/html" });
-	rs.end("runnin")
+	rs.end("runnin");
 });
 
 const wss = new WebSocketServer({ server });
@@ -247,6 +247,8 @@ wss.on("connection", (ws) => {
 	});
 });
 
-server.listen(prototype, "0.0.0.0", () => {
-	console("ported")
-})
+const port = process.env.PORT || 1233;
+
+server.listen(port, "0.0.0.0", () => {
+	console("ported");
+});
