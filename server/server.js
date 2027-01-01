@@ -35,8 +35,8 @@ wss.on("connection", (ws) => {
 					wss.clients.forEach((cl) => {
 						if (
 							cl.number != ws.number &&
-							Math.abs(cl.x - ws.x) <= (radius - 1) &&
-							Math.abs(cl.y - ws.y) <= (radius - 1)
+							Math.abs(cl.x - ws.x) <= radius - 1 &&
+							Math.abs(cl.y - ws.y) <= radius - 1
 						) {
 							ws.isit = false;
 							cl.isit = true;
@@ -49,8 +49,8 @@ wss.on("connection", (ws) => {
 					wss.clients.forEach((cl) => {
 						if (
 							cl.isit &&
-							Math.abs(cl.x - ws.x) <= (radius - 1) &&
-							Math.abs(cl.y - ws.y) <= (radius - 1)
+							Math.abs(cl.x - ws.x) <= radius - 1 &&
+							Math.abs(cl.y - ws.y) <= radius - 1
 						) {
 							cl.isit = false;
 							ws.isit = true;
@@ -80,6 +80,11 @@ wss.on("connection", (ws) => {
 			console.log("join was requested by client");
 			if (players + 1 <= 3) {
 				ws.send("join-accepted");
+				ws.waiting = false;
+				ws.x = false;
+				ws.y = false;
+				ws.frame = 1;
+				ws.isit = false;
 				console.log("join accepted by server");
 				ws.serverin = true;
 				players += 1;
@@ -88,6 +93,7 @@ wss.on("connection", (ws) => {
 				if (ws.number == 1) {
 					ws.x = radius;
 					ws.y = radius;
+					ws.isit = false;
 				}
 				if (ws.number == 2) {
 					ws.x = radius * 3;
@@ -166,11 +172,19 @@ wss.on("connection", (ws) => {
 		console.log("we out :(");
 		if (ws.serverin) {
 			if (ws.isit) {
-				wss.clients.forEach((cl) => {
-					if (cl.number == 1) {
-						cl.isit = true;
-					}
-				});
+				if (ws.number == 1) {
+					wss.clients.forEach((cl) => {
+						if (cl.number == 2) {
+							cl.isit = true;
+						}
+					});
+				} else {
+					wss.clients.forEach((cl) => {
+						if (cl.number == 1) {
+							cl.isit = true;
+						}
+					});
+				}
 			}
 			players -= 1;
 			console.log(players);
