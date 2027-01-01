@@ -16,16 +16,27 @@
 		<button class="push" id="join">
 			<span class="front"> Play! </span>
 		</button>
+		<button id="settings">⚙️</button>
+
+		<div id="panel">
+			<h1 id="wierd">settings</h1>
+			<button id="badbutton">l-l-light mode!??</button>
+		</div>
 
 		<canvas
 			id="play"
-			width="870px"
-			height="500px"
 			style="
 				display: none;
-				background-color: azure;
+				position: fixed;
+				top: 50vh;
+				left: 50vw;
+				background-color: rgb(25, 25, 25);
 				border-width: 90px;
-				border: 1px solid black;
+				border: 20px solid rgb(38, 38, 38);
+				border-radius: 10vh;
+				width: min(100vw, 160vh);
+				height: auto;
+				transform: translate(-50%, -50%);
 			"
 		></canvas>
 
@@ -68,8 +79,11 @@
 				12: document.getElementById("12b"),
 			};
 
+			canvas.width = 1600;
+			canvas.height = 1000;
+
 			const radius = canvas.height / 5;
-			const speed = radius * (3 + (2 / 3));
+			const speed = radius * (3 + 2 / 3);
 			const delta = 1 / 60.0;
 
 			const keys = new Set();
@@ -83,9 +97,40 @@
 			let dx;
 			let dy;
 
+			let clickedyet = false;
+
+			document.getElementById("settings").onclick = function () {
+				if (document.getElementById("panel").style.display == "none") {
+					document.getElementById("panel").style.display = "block";
+				} else {
+					document.getElementById("panel").style.display = "none";
+				}	
+			};
+
+			document.getElementById("badbutton").onclick =  function() {
+				if (clickedyet == false) {
+					document.body.style.backgroundColor = "azure"
+					document.body.style.color = "#2c2c2c"
+					document.getElementById("panel").style.backgroundColor = "rgb(201, 201, 201)"
+					document.getElementById("badbutton").style.backgroundColor = "#2c2c2c" 
+					document.getElementById("badbutton").style.color = "azure" 
+					document.getElementById("badbutton").innerText = "good, dark mode"
+					document.getElementById("play").style.backgroundColor = "azure" 
+					
+					clickedyet = true
+				} else {
+					document.body.style.backgroundColor = "#2c2c2c"
+					document.body.style.color = "azure"
+					document.getElementById("panel").style.backgroundColor = "#595959"
+					document.getElementById("badbutton").style.backgroundColor = "azure"
+					document.getElementById("badbutton").style.color = "#2c2c2c"
+					document.getElementById("badbutton").innerText = "didn't your eyes hurt enough?"
+					document.getElementById("play").style.backgroundColor = "rgb(25, 25, 25)" 
+					clickedyet = false
+				}
+			}
+
 			function draw(perrs) {
-				const canvas = document.getElementById("play");
-				const ctx = canvas.getContext("2d");
 				ctx.clearRect(0, 0, canvas.width, canvas.height);
 				plx = perrs.shift();
 				ply = perrs.shift();

@@ -9,9 +9,11 @@ body {
 	font-optical-sizing: auto;
 	font-style: normal;
 	overflow: hidden;
+	margin: 0 !important;
+	padding: 0 !important;
 }
 
-h1 {
+#title {
 	font-size:22vh;
 }
 
@@ -53,4 +55,49 @@ h1 {
 .push:hover {
     transform: scale(1.17);
     transform:rotate(-2deg);
+}
+
+#settings {
+	background: none;
+	border: none;
+	font-size: 9vh;
+	position: fixed;
+	top: 3vh;
+	right: 3vh;
+	transition: 0.2s;
+}
+
+#settings:hover {
+	transform: rotate(180deg)
+}
+
+#panel {
+	display: none;
+	background: fixed;
+	background-color: #595959;
+	border: solid;
+	border-radius: 8vh;
+	border-color: azure;
+	border-width: 6px;
+	position: fixed;
+	width: 60vw;
+	height: 80vh;
+	left: 50%;
+	top: 50%;
+	transform: translate(-30vw, -40vh);
+}
+
+#wierd {
+	font-size:17vh;
+	transform: translateY(-10vh);
+}
+
+#badbutton {
+	background-color: azure;
+	border-radius: 2vh;
+	border: none;
+	width: 50vw;
+	height: 15vh;
+	font-size: 6vh;
+	font-family: "Quicksand", sans-serif;
 }
