@@ -5,6 +5,7 @@ const wss = new WebSocketServer({ port: 1233 });
 let radius;
 
 let players = 0;
+let ltt;
 
 wss.on("connection", (ws) => {
 	console.log("we in :)");
@@ -30,6 +31,34 @@ wss.on("connection", (ws) => {
 				ws.frame = percino.shift();
 				const pln = percino.shift();
 
+				if (Date.now() - ltt >= 1000 && ws.isit) {
+					wss.clients.forEach((cl) => {
+						if (
+							cl.number != ws.number &&
+							Math.abs(cl.x - ws.x) <= (radius - 1) &&
+							Math.abs(cl.y - ws.y) <= (radius - 1)
+						) {
+							ws.isit = false;
+							cl.isit = true;
+							ltt = Date.now();
+						}
+					});
+				}
+
+				if (Date.now() - ltt >= 1000 && ws.isit != true) {
+					wss.clients.forEach((cl) => {
+						if (
+							cl.isit &&
+							Math.abs(cl.x - ws.x) <= (radius - 1) &&
+							Math.abs(cl.y - ws.y) <= (radius - 1)
+						) {
+							cl.isit = false;
+							ws.isit = true;
+							ltt = Date.now();
+						}
+					});
+				}
+
 				wss.clients.forEach((cll) => {
 					const listy = [cll.x, cll.y, cll.frame, cll.isit];
 					wss.clients.forEach((cl) => {
@@ -38,7 +67,7 @@ wss.on("connection", (ws) => {
 								listy.push(cl.x);
 								listy.push(cl.y);
 								listy.push(cl.frame);
-								listy.push(cl.isit)
+								listy.push(cl.isit);
 							}
 						}
 					});
@@ -71,6 +100,7 @@ wss.on("connection", (ws) => {
 					wss.clients.forEach((cl) => {
 						if (cl.serverin) {
 							cl.send("server-start");
+							ltt = Date.now();
 							if (cl.x == radius) {
 								cl.send(
 									JSON.stringify([
