@@ -1,11 +1,11 @@
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 
-const serv = createServer((rq, rs) => {
+const server = createServer((rq, rs) => {
 	rs.writeHead(200, { "content-type": "text/html" });
 });
 
-const wss = new WebSocketServer({ serv });
+const wss = new WebSocketServer({ server });
 
 let radius;
 
