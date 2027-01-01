@@ -1,6 +1,11 @@
+import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 
-const wss = new WebSocketServer({ port: 1233 });
+const serv = createServer((rq, rs) => {
+	rs.writeHead(200, { "content-type": "text/html" });
+});
+
+const wss = new WebSocketServer({ serv });
 
 let radius;
 
