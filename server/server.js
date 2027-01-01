@@ -250,5 +250,5 @@ wss.on("connection", (ws) => {
 const port = process.env.PORT || 1233;
 
 server.listen(port, "0.0.0.0", () => {
-	console("ported");
+	console.log("ported");
 });
